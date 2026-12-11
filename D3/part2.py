@@ -1,4 +1,3 @@
-# To find a rotation you have to look at tress below and before you
 import sys
 
 def get_coordinates(line, row):
@@ -27,7 +26,7 @@ def read_file(file_path):
             
     return tree_coord, tree_matrix
 
-def search_square(tree_coord, matrix):
+def search_square(tree_coord, matrix, other_trees):
     # If it's the last row or colum it can not be the "start" of a square
     x = tree_coord[0]
     y = tree_coord[1]
@@ -37,17 +36,17 @@ def search_square(tree_coord, matrix):
     if x + 1 == max_row or y + 1 == max_col:
         return 0
     
-    
-    # second_tree = [col - y for col in range(y+1, max_col) if matrix[x][col] == 1]
+    squares = 0
+    second_trees = [tree for tree in other_trees if tree[1] <= y]
 
-    # squares = 0
+    for second_tree in second_trees:
+        dist_1 = second_tree[0] - x
+        dist_2 = y - second_tree[1]
+        
+        if y+dist_1 < max_col and x+dist_1+dist_2 < max_row:
+            squares += int(matrix[x+dist_2][y+dist_1] == 1 and matrix[x+dist_1+dist_2][y+dist_1-dist_2] == 1)
 
-    # for dist in row_trees_dist:
-    #     if x+dist < max_row:
-    #         squares += int(matrix[x+dist][y] == 1 and matrix[x+dist][y+dist] == 1)
-                
-    # return squares
-    return 0
+    return squares
 
 
 if __name__ == "__main__":
@@ -59,9 +58,10 @@ if __name__ == "__main__":
         sys.exit()
 
     total_squares = 0
+    remaining_coords = coords.copy()
 
     for coord in coords:
-        total_squares += search_square(coord, matrix)
-        break 
+        remaining_coords.pop(0)
+        total_squares += search_square(coord, matrix, remaining_coords)
 
     print(total_squares)
